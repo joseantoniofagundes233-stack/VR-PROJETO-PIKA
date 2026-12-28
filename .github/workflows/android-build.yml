@@ -1,5 +1,5 @@
 name: Android build
-on: [push, pull_request, workflow_dispatch]
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -7,16 +7,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extrair o ZIP
+        run: unzip -o *.zip -d projeto
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.10.2' }
+        with:
+          gradle-version: '8.10.2'
       - name: Testes do protocolo
+        working-directory: projeto
         run: |
           mkdir -p out
           javac -encoding utf8 -d out app/src/main/java/br/bvr/Pad.java app/src/main/java/br/bvr/SonyProtocol.java tests/ProtocolTest.java
           java -cp out ProtocolTest
       - name: Compilar APK
+        working-directory: projeto
         shell: bash
         run: gradle :app:assembleDebug --stacktrace 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
@@ -24,5 +31,5 @@ jobs:
         with:
           name: basketball-vr
           path: |
-            app/build/outputs/apk/debug/*.apk
-            build.log
+            projeto/app/build/outputs/apk/debug/*.apk
+            projeto/build.log
